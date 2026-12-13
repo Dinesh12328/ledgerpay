@@ -1,3 +1,4 @@
+
 spring:
   application:
     name: ledgerpay
@@ -15,6 +16,10 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
+
+jwt:
+  secret: ${LEDGERPAY_JWT_SECRET}
+  expiration: 900000
 
 management:
   endpoints:

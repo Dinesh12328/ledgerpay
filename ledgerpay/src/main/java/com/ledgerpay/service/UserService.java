@@ -1,6 +1,7 @@
 package com.ledgerpay.service;
 
 import com.ledgerpay.dto.LoginRequest;
+import com.ledgerpay.dto.LoginResponse;
 import com.ledgerpay.entity.User;
 import com.ledgerpay.repository.UserRepository;
 import com.ledgerpay.dto.RegisterRequest;
@@ -8,11 +9,14 @@ import com.ledgerpay.dto.RegisterResponse;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.security.authentication.BadCredentialsException;
+import com.ledgerpay.security.JwtService;
 @Service
 public class UserService {
+    private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public UserService(JwtService jwtService, UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.jwtService = jwtService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -37,7 +41,7 @@ public class UserService {
         );
 
     }
-    public void loginUser(LoginRequest request){
+    public LoginResponse loginUser(LoginRequest request){
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(()->new BadCredentialsException("Invalid email or password"));
 
@@ -45,6 +49,13 @@ public class UserService {
     if(!passwordMatches){
         throw new BadCredentialsException("Invalid email or password");
     }
+        String token = jwtService.generateToken(user.getEmail());
+
+        return new LoginResponse(
+                "Login successful",
+                "Bearer",
+                token
+        );
 
     }
 }
