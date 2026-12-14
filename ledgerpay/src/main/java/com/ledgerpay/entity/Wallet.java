@@ -61,6 +61,30 @@ public class Wallet {
         return updatedAt;
     }
 
+    public void deposit(BigDecimal amount) {
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Deposit amount must be greater than zero");
+        }
+
+        this.balance = this.balance.add(amount);
+    }
+    public void withdraw(BigDecimal amount) {
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "Withdrawal amount must be greater than zero"
+            );
+        }
+
+        if (this.balance.compareTo(amount) < 0) {
+            throw new IllegalArgumentException(
+                    "Insufficient wallet balance"
+            );
+        }
+
+        this.balance = this.balance.subtract(amount);
+    }
     @PrePersist
     protected void onCreate() {
         OffsetDateTime now = OffsetDateTime.now();
@@ -72,4 +96,5 @@ public class Wallet {
     protected void onUpdate() {
         this.updatedAt = OffsetDateTime.now();
     }
+
 }
